@@ -258,8 +258,8 @@ export const proyecto = {
       {
         label: "",
         url: "https://www.youtube.com/embed/cM2TgHALahI?autoplay=1&mute=1",
-        // Botón debajo del video: abre el recorrido en pantalla completa
-        boton: { label: "Recorrido 360°", url: "https://www.youtube.com/embed/TDzSCHC2gMU?start=19&autoplay=1" },
+        // Botón debajo del video: abre el recorrido en YouTube, en otra pestaña
+        boton: { label: "Recorrido 360°", url: "https://www.youtube.com/watch?v=TDzSCHC2gMU&t=19s" },
       },
     ],
     imagenes: [

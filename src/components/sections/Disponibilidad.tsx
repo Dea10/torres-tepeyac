@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
+import IframeModal from "@/components/ui/IframeModal";
 import PageShell from "@/components/ui/PageShell";
 import UnidadCard, { resolverUnidades } from "@/components/ui/UnidadCard";
 import ZonasNivel from "@/components/ui/ZonasNivel";
@@ -61,11 +62,17 @@ export default function Disponibilidad({ nivelInicial, intro = false, calibrar =
   // Click en un depto abre su card (o la sustituye); click fuera la cierra
   const onSelectZona = (id: string) => setFija(id);
 
+  // Tour 360° del depto, a pantalla completa sobre el sitio
+  const [tour, setTour] = useState<string | null>(null);
+  const cerrarTour = useCallback(() => setTour(null), []);
+
+  // Con el tour abierto, Escape solo cierra el tour (lo maneja IframeModal)
   useEffect(() => {
+    if (tour) return;
     const h = (e: KeyboardEvent) => e.key === "Escape" && setFija(null);
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, []);
+  }, [tour]);
 
   // Precargar y decodificar todos los niveles (desktop) para que al cambiar de
   // piso la imagen ya esté lista y no se vea cómo se va pintando
@@ -130,14 +137,14 @@ export default function Disponibilidad({ nivelInicial, intro = false, calibrar =
           className="h-full flex flex-col"
           style={{ backgroundColor: "var(--bg-neutro)" }}
         >
-          {/* Barra de navegación */}
+          {/* Barra superior: leyenda en desktop, niveles en móvil */}
           <motion.div
             {...ui}
-            className="shrink-0 flex items-center justify-between gap-4 pl-16 pr-4 md:px-6 py-3 border-b"
+            className="shrink-0 flex items-center md:justify-center pl-16 pr-4 md:px-6 py-3 border-b"
             style={{ borderColor: "white" }}
           >
-            {/* Botones de nivel */}
-            <div className="flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* Botones de nivel: solo móvil, donde no hay indicador tipo elevador */}
+            <div className="md:hidden flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {niveles.map((n, i) => (
                 <button
                   key={n.id}
@@ -154,7 +161,7 @@ export default function Disponibilidad({ nivelInicial, intro = false, calibrar =
             </div>
 
             {/* Leyenda */}
-            <div className="hidden lg:flex shrink-0 items-center gap-5">
+            <div className="hidden md:flex shrink-0 items-center gap-5 py-2">
               {LEYENDA.map((item) => (
                 <div key={item.label} className="flex items-center gap-1.5">
                   <span
@@ -228,6 +235,7 @@ export default function Disponibilidad({ nivelInicial, intro = false, calibrar =
                         <UnidadCard
                           unidad={unidadActiva}
                           onClose={() => setFija(null)}
+                          onTour={setTour}
                           className="shadow-2xl"
                           variante="plano"
                         />
@@ -281,13 +289,17 @@ export default function Disponibilidad({ nivelInicial, intro = false, calibrar =
                 className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4"
               >
                 {unidades.map((u) => (
-                  <UnidadCard key={u.id} unidad={u} />
+                  <UnidadCard key={u.id} unidad={u} onTour={setTour} />
                 ))}
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
       </PageShell>
+
+      <AnimatePresence>
+        {tour && <IframeModal url={tour} onClose={cerrarTour} />}
+      </AnimatePresence>
 
       {/* Capa de aterrizaje: empieza idéntica al último frame de VideoIntro
           (imagen a pantalla completa) y se encoge hasta su lugar en el layout */}

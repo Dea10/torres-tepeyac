@@ -8,42 +8,6 @@ import { proyecto } from "@/data/proyecto";
 
 const BASE = "https://res.cloudinary.com/dv2vr7jc7/image/upload/v1777087518/";
 
-
-/** Video (iframe) a pantalla completa, sobre todo el sitio */
-function VideoModal({ url, onClose }: { url: string; onClose: () => void }) {
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-50 bg-black"
-    >
-      <iframe
-        src={url}
-        className="absolute inset-x-0 bottom-0 top-14 w-full h-[calc(100%-3.5rem)]"
-        style={{ border: 0 }}
-        allow="autoplay; fullscreen; gyroscope; accelerometer; xr-spatial-tracking"
-        allowFullScreen
-      />
-      {/* Franja superior para la X, sin tapar los controles de YouTube */}
-      <button
-        onClick={onClose}
-        aria-label="Cerrar"
-        className="absolute top-3 right-4 p-2 text-white transition-opacity hover:opacity-70"
-      >
-        <X size={22} />
-      </button>
-    </motion.div>
-  );
-}
-
 function ImagenModal({
   imagenes,
   indice,
@@ -144,8 +108,6 @@ function ImagenModal({
 export default function AvancesObra() {
   const { imagenes } = proyecto.avancesObra;
   const [activo, setActivo] = useState<number | null>(null);
-  const [videoAbierto, setVideoAbierto] = useState<string | null>(null);
-  const cerrarVideo = useCallback(() => setVideoAbierto(null), []);
 
   const cerrar = useCallback(() => setActivo(null), []);
   const prev   = useCallback(() => setActivo((i) => i === null ? null : (i - 1 + imagenes.length) % imagenes.length), [imagenes.length]);
@@ -154,7 +116,6 @@ export default function AvancesObra() {
   const { frames } = proyecto.avancesObra;
 
   return (
-    <>
     <PageShell>
       <div
         className="h-full flex flex-col"
@@ -185,13 +146,15 @@ export default function AvancesObra() {
                 </p>
               )}
               {"boton" in frame && frame.boton && (
-                <button
-                  onClick={() => setVideoAbierto(frame.boton.url)}
+                <a
+                  href={frame.boton.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="shrink-0 self-center px-6 py-2.5 rounded-sm text-[11px] tracking-[0.2em] uppercase cursor-pointer transition-opacity duration-300 hover:opacity-80"
                   style={{ backgroundColor: "var(--color-texto)", color: "var(--color-fondo)" }}
                 >
                   {frame.boton.label}
-                </button>
+                </a>
               )}
             </div>
           ))}
@@ -238,11 +201,5 @@ export default function AvancesObra() {
         )}
       </AnimatePresence>
     </PageShell>
-
-    {/* Fuera de PageShell: su transform rompería el position: fixed */}
-    <AnimatePresence>
-      {videoAbierto && <VideoModal url={videoAbierto} onClose={cerrarVideo} />}
-    </AnimatePresence>
-    </>
   );
 }
