@@ -38,6 +38,8 @@ export function resolverUnidades(nivel: NivelData): Unidad[] {
 interface Props {
   unidad: Unidad;
   onClose?: () => void;
+  /** Abre el tour 360° dentro del sitio */
+  onTour: (url: string) => void;
   className?: string;
   /**
    * "plano" = card sobre la imagen del nivel. Si el plano es chico (tablet),
@@ -46,7 +48,7 @@ interface Props {
   variante?: "lista" | "plano";
 }
 
-export default function UnidadCard({ unidad, onClose, className = "", variante = "lista" }: Props) {
+export default function UnidadCard({ unidad, onClose, onTour, className = "", variante = "lista" }: Props) {
   const plano = variante === "plano";
   const estado = estadoDe(unidad.estado);
   const mensaje = `Hola, me interesa la unidad ${unidad.id} (${unidad.nivel}) de ${proyecto.contacto.nombre}.`;
@@ -100,15 +102,13 @@ export default function UnidadCard({ unidad, onClose, className = "", variante =
         </dl>
 
         <div className="flex flex-col gap-2 pt-1">
-          <a
-            href={unidad.tour}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-center px-3 py-2 text-[10px] tracking-[0.15em] uppercase whitespace-nowrap border transition-colors duration-300 hover:bg-white/10"
+          <button
+            onClick={() => onTour(unidad.tour)}
+            className="cursor-pointer text-center px-3 py-2 text-[10px] tracking-[0.15em] uppercase whitespace-nowrap border transition-colors duration-300 hover:bg-white/10"
             style={{ color: "var(--color-texto)", borderColor: "var(--color-borde)" }}
           >
             Tour Virtual 360°
-          </a>
+          </button>
           <a
             href={whatsappUrl}
             target="_blank"
